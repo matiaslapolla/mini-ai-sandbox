@@ -1,9 +1,9 @@
 # mini-ai-sandbox — Implementation Plan
 
-The build is phased. Phases 0–3 and 5 are **done and verified** (typecheck +
+The build is phased. Phases 0–3, 5, and 6 are **done and verified** (typecheck +
 111 tests + live boot smoke tests). **Phase 4 (browser automation) is deferred
-to run last** — the remaining order is 6 → 4. This document is the roadmap for
-the remaining phases — detailed enough to resume cold.
+to run last** — it is the only phase still open. This document is the roadmap
+for that remaining phase — detailed enough to resume cold.
 
 The source spec is `OS_plan.md` (in the persiscal-agents repo). The
 architecture was pressure-tested by a planning pass; its conclusions are baked
@@ -19,7 +19,7 @@ into the phases below.
 | 2b | SSE event stream (`/events/stream`) | ✅ done |
 | 3  | Cron & runtime lifecycle (`/cron/*`, idle reaper) | ✅ done |
 | 5  | Integration layer — client SDK + MCP `/mcp` endpoint | ✅ done |
-| 6  | Docker finalization & deploy to cachy | ⬜ next |
+| 6  | Docker finalization & deploy to cachy | ✅ done |
 | 4  | Browser automation — Playwright (`/browser/*`) | ⬜ deferred — runs last |
 
 ## Architecture (recap)
@@ -246,6 +246,13 @@ listening instance on an ephemeral port). No deploy needed.
 ---
 
 ## Phase 6 — Docker finalization & deploy to cachy
+
+> **Status: ✅ done.** The multi-stage `Dockerfile`, `docker-compose.yml`,
+> `.dockerignore`, `.env.example`, and `scripts/smoke.sh` are in the repo. See
+> [`DEPLOY.md`](DEPLOY.md) for the cachy runbook and
+> [`RUN-ON-LINUX.md`](RUN-ON-LINUX.md) for self-hosting on any Linux box. The
+> Playwright/Chromium system deps noted below stay staged for Phase 4 — the
+> image does not install them yet.
 
 **Goal:** running on cachy, smoke-tested end to end.
 

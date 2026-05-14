@@ -10,11 +10,15 @@ no orchestration layer — one container, many path-isolated session workspaces.
 
 ## Status
 
-Built in phases. **Phases 0–3 and 5 complete** — the HTTP + SSE API, cron,
-session lifecycle, the client SDK, and the MCP endpoint are working and
-verified (111 tests). **Phase 4 (browser automation) is deferred to run last.**
-See [`docs/IMPLEMENTATION-PLAN.md`](docs/IMPLEMENTATION-PLAN.md) for the roadmap
-and [`docs/DEPLOY.md`](docs/DEPLOY.md) for the cachy deploy runbook.
+Built in phases. **Phases 0–3, 5, and 6 complete** — the HTTP + SSE API, cron,
+session lifecycle, the client SDK, the MCP endpoint, and the Docker/deploy
+packaging are working and verified (111 tests). **Phase 4 (browser automation)
+is deferred to run last.** See
+[`docs/IMPLEMENTATION-PLAN.md`](docs/IMPLEMENTATION-PLAN.md) for the roadmap,
+[`docs/DEPLOY.md`](docs/DEPLOY.md) for the cachy deploy runbook,
+[`docs/RUN-ON-LINUX.md`](docs/RUN-ON-LINUX.md) to self-host on any Linux box,
+and [`docs/MASTRA-WORKSPACE.md`](docs/MASTRA-WORKSPACE.md) to wire it into a
+Mastra agent's `Workspace`.
 
 | Phase | Scope | State |
 |------|-------|-------|
@@ -24,7 +28,7 @@ and [`docs/DEPLOY.md`](docs/DEPLOY.md) for the cachy deploy runbook.
 | 2b | SSE event stream (`/events/stream`) | ✅ |
 | 3  | Cron & runtime lifecycle (`/cron/*`, idle reaper) | ✅ |
 | 5  | Integration layer — client SDK + MCP `/mcp` endpoint | ✅ |
-| 6  | Docker finalization & deploy to cachy | ⬜ next |
+| 6  | Docker finalization & deploy to cachy | ✅ |
 | 4  | Browser automation — Playwright (`/browser/*`) | ⬜ deferred — runs last |
 
 ## Quickstart (local dev)

@@ -12,6 +12,11 @@ Both surfaces share one tool catalog (`SANDBOX_TOOLS` in
 [`src/sdk/tools.ts`](../src/sdk/tools.ts)), so the tool names and input schemas
 are identical whichever path you choose.
 
+> Using Mastra's `Workspace` instead of explicit tools? See
+> [`MASTRA-WORKSPACE.md`](./MASTRA-WORKSPACE.md) — it wraps the SDK as a custom
+> `WorkspaceSandbox` so the agent's native `execute_command` runs in this
+> runtime.
+
 ## Path 1 — MCP (recommended)
 
 The runtime is a stateless MCP server. Point a Mastra `MCPClient` at it; the
