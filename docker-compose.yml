@@ -1,0 +1,46 @@
+services:
+  sandbox:
+    build:
+      context: .
+      target: runtime
+    image: persiscal-sandbox:latest
+    container_name: persiscal-sandbox
+
+    # Bound to loopback by default. To expose over Tailscale, either change this
+    # to the tailscale interface IP or front it with `tailscale serve`.
+    ports:
+      - "127.0.0.1:8080:8080"
+
+    volumes:
+      - ./workspace:/workspace
+
+    environment:
+      NODE_ENV: production
+      HOST: 0.0.0.0
+      PORT: "8080"
+      WORKSPACE_ROOT: /workspace
+    # RUNTIME_TOKEN and any overrides go here. Optional so `up` works without it,
+    # but the runtime logs a loud warning when the token is unset.
+    env_file:
+      - path: .env
+        required: false
+
+    # Resource ceilings — the real isolation boundary in the single-container
+    # model. Tune to the host (cachy: 12 cores / 31Gi).
+    mem_limit: 4g
+    cpus: 4
+    pids_limit: 512
+
+    # Hardening: read-only rootfs, no privilege escalation, all caps dropped.
+    # The only writable paths are the /workspace volume and the /tmp tmpfs.
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    tmpfs:
+      - /tmp
+    # Chromium (Phase 4) needs more than the default 64M /dev/shm.
+    shm_size: "1gb"
+
+    restart: unless-stopped
