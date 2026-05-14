@@ -61,6 +61,14 @@ export class ProcessNotFoundError extends SandboxError {
   }
 }
 
+export class CronNotFoundError extends SandboxError {
+  readonly statusCode = 404;
+  readonly code = "cron_not_found";
+  constructor(cronId: string) {
+    super(`Cron job not found: ${cronId}`, { cronId });
+  }
+}
+
 export class TimeoutError extends SandboxError {
   readonly statusCode = 504;
   readonly code = "timeout";

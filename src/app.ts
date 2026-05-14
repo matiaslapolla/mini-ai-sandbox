@@ -3,8 +3,10 @@ import Fastify, { type FastifyInstance } from "fastify";
 import type { Config } from "./config.js";
 import { loggerOptions } from "./lib/logger.js";
 import { authPlugin } from "./plugins/auth.js";
+import { cronManagerPlugin } from "./plugins/cron-manager.js";
 import { errorHandlerPlugin } from "./plugins/error-handler.js";
 import { eventBusPlugin } from "./plugins/event-bus.js";
+import { idleReaperPlugin } from "./plugins/idle-reaper.js";
 import { processManagerPlugin } from "./plugins/process-manager.js";
 import { sessionManagerPlugin } from "./plugins/session-manager.js";
 import { sqlitePlugin } from "./plugins/sqlite.js";
@@ -24,6 +26,12 @@ export async function buildApp(config: Config): Promise<FastifyInstance> {
     logger: loggerOptions(config),
     bodyLimit: config.bodyLimitBytes,
     disableRequestLogging: config.nodeEnv === "test",
+    // Drop every connection on shutdown — including keep-alive sockets a client
+    // is holding open after a streamed response (`/download`, SSE). Without
+    // this, `app.close()` waits on them indefinitely. A clean stop matters more
+    // than draining in-flight requests here (ProcessManager kills children, the
+    // SSE/MCP routes tear down their own streams via onClose hooks regardless).
+    forceCloseConnections: true,
   });
 
   // Available to every downstream plugin and route as `app.config`.
@@ -35,10 +43,13 @@ export async function buildApp(config: Config): Promise<FastifyInstance> {
   await app.register(errorHandlerPlugin);
   await app.register(authPlugin);
 
-  // Managers.
+  // Managers. Cron and the idle reaper come last — both reach across into
+  // session-manager and process-manager.
   await app.register(sessionManagerPlugin);
   await app.register(workspaceManagerPlugin);
   await app.register(processManagerPlugin);
+  await app.register(cronManagerPlugin);
+  await app.register(idleReaperPlugin);
 
   // Multipart parsing for /upload. The route reads `sessionId`/`path` from the
   // query string, so only the file itself comes through multipart.

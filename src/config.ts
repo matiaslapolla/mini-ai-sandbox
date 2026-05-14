@@ -31,8 +31,14 @@ export interface Config {
   bodyLimitBytes: number;
   /** Max size of a single uploaded file. */
   maxUploadBytes: number;
-  /** Idle duration after which a session is eligible for reaping. */
+  /** Idle duration after which a session is eligible for reaping. `<= 0` disables the reaper. */
   sessionIdleMs: number;
+  /** Lead time before the reap deadline at which a `session_idle_warning` fires. */
+  sessionIdleWarningMs: number;
+  /** How often the idle reaper sweeps the active session list. */
+  sessionReaperIntervalMs: number;
+  /** Whether reaping an idle session also purges its workspace directory. */
+  sessionReapPurge: boolean;
   /** Grace period between SIGTERM and SIGKILL when terminating a process. */
   processKillGraceMs: number;
 }
@@ -56,6 +62,11 @@ function num(value: string | undefined, fallback: number): number {
 
 function str(value: string | undefined, fallback: string): string {
   return value === undefined || value.trim() === "" ? fallback : value;
+}
+
+function bool(value: string | undefined, fallback: boolean): boolean {
+  if (value === undefined || value.trim() === "") return fallback;
+  return value === "true" || value === "1";
 }
 
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
@@ -85,6 +96,9 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     bodyLimitBytes: num(env.BODY_LIMIT_BYTES, 1_048_576),
     maxUploadBytes: num(env.MAX_UPLOAD_BYTES, 104_857_600),
     sessionIdleMs: num(env.SESSION_IDLE_MS, 1_800_000),
+    sessionIdleWarningMs: num(env.SESSION_IDLE_WARNING_MS, 300_000),
+    sessionReaperIntervalMs: num(env.SESSION_REAPER_INTERVAL_MS, 60_000),
+    sessionReapPurge: bool(env.SESSION_REAP_PURGE, false),
     processKillGraceMs: num(env.PROCESS_KILL_GRACE_MS, 5_000),
   };
 }

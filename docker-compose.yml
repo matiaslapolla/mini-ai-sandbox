@@ -3,8 +3,8 @@ services:
     build:
       context: .
       target: runtime
-    image: persiscal-sandbox:latest
-    container_name: persiscal-sandbox
+    image: mini-ai-sandbox:latest
+    container_name: mini-ai-sandbox
 
     # Bound to loopback by default. To expose over Tailscale, either change this
     # to the tailscale interface IP or front it with `tailscale serve`.

@@ -1,8 +1,9 @@
-# persiscal-sandbox — Implementation Plan
+# mini-ai-sandbox — Implementation Plan
 
-The build is phased. Phases 0, 1, and 2a are **done and verified** (typecheck +
-69 tests + live boot smoke tests). This document is the roadmap for the
-remaining phases — detailed enough to resume cold.
+The build is phased. Phases 0–3 and 5 are **done and verified** (typecheck +
+111 tests + live boot smoke tests). **Phase 4 (browser automation) is deferred
+to run last** — the remaining order is 6 → 4. This document is the roadmap for
+the remaining phases — detailed enough to resume cold.
 
 The source spec is `OS_plan.md` (in the persiscal-agents repo). The
 architecture was pressure-tested by a planning pass; its conclusions are baked
@@ -15,11 +16,11 @@ into the phases below.
 | 0  | Scaffold, event contract, EventBus, paths, sqlite, plugins, `/health` | ✅ done |
 | 1  | Sessions, Workspace & File API (`/sessions`, `/files/*`, `/upload`, `/download`) | ✅ done |
 | 2a | Exec & Process Manager (`/exec`, `/process/*`) | ✅ done |
-| 2b | SSE event stream (`/events/stream`) | ⬜ next |
-| 3  | Cron & runtime lifecycle (`/cron/*`, idle reaper) | ⬜ |
-| 4  | Browser automation — Playwright (`/browser/*`) | ⬜ |
-| 5  | Integration layer — client SDK + MCP/HTTP tool adapters | ⬜ |
-| 6  | Docker finalization & deploy to cachy | ⬜ |
+| 2b | SSE event stream (`/events/stream`) | ✅ done |
+| 3  | Cron & runtime lifecycle (`/cron/*`, idle reaper) | ✅ done |
+| 5  | Integration layer — client SDK + MCP `/mcp` endpoint | ✅ done |
+| 6  | Docker finalization & deploy to cachy | ⬜ next |
+| 4  | Browser automation — Playwright (`/browser/*`) | ⬜ deferred — runs last |
 
 ## Architecture (recap)
 
@@ -37,7 +38,12 @@ into the phases below.
   reconstruction.
 - **Event contract** — `src/events/schema.ts`. Treat changes as breaking.
 
-## What exists today (Phases 0–2a)
+## What exists today (Phases 0–3, 5)
+
+> The tree below is the Phase 0–2a snapshot. Since then: `events/sse.ts`,
+> `routes/events.ts` (2b); `cron/`, `plugins/cron-manager.ts`, `routes/cron.ts`,
+> `session/idle-reaper.ts`, `plugins/idle-reaper.ts` (3); `sdk/`, `mcp/`,
+> `routes/mcp.ts` (5). See the status table above and `git log`.
 
 ```
 src/
@@ -68,10 +74,12 @@ src/
 
 Endpoints live: `/health`, `/sessions` (POST/GET/GET:id/DELETE:id),
 `/files/{read,write,delete}`, `/files/tree`, `/upload`, `/download/*`,
-`/exec`, `/process/{start,kill,list}`, `/process/:id`.
+`/exec`, `/process/{start,kill,list}`, `/process/:id`, `/events/stream`,
+`/cron/{create,list,remove}`, `/cron/:id`, `/mcp`.
 
 Decorators on the Fastify instance: `config`, `events`, `db`, `sessions`,
-`workspace`, `processes`. Add new managers to `src/types/fastify.d.ts`.
+`workspace`, `processes`, `cron`, `idleReaper`. Add new managers to
+`src/types/fastify.d.ts`.
 
 ---
 

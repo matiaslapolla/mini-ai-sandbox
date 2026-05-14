@@ -1,4 +1,4 @@
-# persiscal-sandbox
+# mini-ai-sandbox
 
 A lightweight AI sandbox runtime — a Dockerized Linux execution workspace that
 exposes HTTP + SSE APIs so an external Mastra/AI agent can execute shell
@@ -10,21 +10,22 @@ no orchestration layer — one container, many path-isolated session workspaces.
 
 ## Status
 
-Built in phases. **Phases 0–2a complete** — the core HTTP API (sessions, files,
-exec, processes) is working and verified. See
-[`docs/IMPLEMENTATION-PLAN.md`](docs/IMPLEMENTATION-PLAN.md) for the roadmap
-through the remaining phases.
+Built in phases. **Phases 0–3 and 5 complete** — the HTTP + SSE API, cron,
+session lifecycle, the client SDK, and the MCP endpoint are working and
+verified (111 tests). **Phase 4 (browser automation) is deferred to run last.**
+See [`docs/IMPLEMENTATION-PLAN.md`](docs/IMPLEMENTATION-PLAN.md) for the roadmap
+and [`docs/DEPLOY.md`](docs/DEPLOY.md) for the cachy deploy runbook.
 
 | Phase | Scope | State |
 |------|-------|-------|
 | 0  | Scaffold, event contract, EventBus, paths, sqlite, plugins, `/health` | ✅ |
 | 1  | Sessions, Workspace & File API (`/sessions`, `/files/*`, `/upload`, `/download`) | ✅ |
 | 2a | Exec & Process Manager (`/exec`, `/process/*`) | ✅ |
-| 2b | SSE event stream (`/events/stream`) | ⬜ |
-| 3  | Cron & runtime lifecycle (`/cron/*`, idle reaping) | ⬜ |
-| 4  | Browser automation — Playwright (`/browser/*`) | ⬜ |
-| 5  | Integration layer — client SDK + MCP/HTTP tool adapters | ⬜ |
-| 6  | Docker finalization & deploy | ⬜ |
+| 2b | SSE event stream (`/events/stream`) | ✅ |
+| 3  | Cron & runtime lifecycle (`/cron/*`, idle reaper) | ✅ |
+| 5  | Integration layer — client SDK + MCP `/mcp` endpoint | ✅ |
+| 6  | Docker finalization & deploy to cachy | ⬜ next |
+| 4  | Browser automation — Playwright (`/browser/*`) | ⬜ deferred — runs last |
 
 ## Quickstart (local dev)
 

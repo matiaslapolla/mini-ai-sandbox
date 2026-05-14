@@ -11,12 +11,19 @@ COPY src ./src
 RUN npm run build
 
 # ─── runtime stage ───────────────────────────────────────────────────────────
-# Phase 6 extends this stage with the sandbox toolchain (bash, python3, git,
-# ripgrep, jq, sqlite3, cron) and the Playwright/Chromium system dependencies.
-# Phase 0 only needs to run the Node server itself.
 FROM node:24-bookworm-slim AS runtime
 ENV NODE_ENV=production
 WORKDIR /app
+
+# Sandbox toolchain — the commands an agent expects in a Linux workspace.
+# `bash` because the runtime spawns every command via `bash -c`; the rest are
+# common agent tools. Cron is provided by the runtime's own `/cron/*` API
+# (croner, in-process) — no system cron daemon needed. The Playwright/Chromium
+# system dependencies are added by Phase 4.
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends \
+      bash python3 git ripgrep curl jq sqlite3 ca-certificates \
+ && rm -rf /var/lib/apt/lists/*
 
 COPY package.json package-lock.json ./
 RUN npm ci --omit=dev && npm cache clean --force

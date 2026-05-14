@@ -2,7 +2,7 @@ import type { ChildProcess } from "node:child_process";
 import type { DatabaseSync, StatementSync } from "node:sqlite";
 import { setTimeout as sleep } from "node:timers/promises";
 import type { EventBus } from "../events/event-bus.js";
-import type { ProcessExitReason } from "../events/schema.js";
+import type { ProcessExitReason, ProcessKind } from "../events/schema.js";
 import { ProcessNotFoundError } from "../lib/errors.js";
 import { newProcessId } from "../lib/ids.js";
 import { type ResourceLimits, spawnCommand } from "./spawn.js";
@@ -123,7 +123,7 @@ export class ProcessManager {
   }
 
   /** Spawn, register, persist, and wire stdout/stderr → events. */
-  #launch(params: LaunchParams, kind: "foreground" | "background"): LiveProcess {
+  #launch(params: LaunchParams, kind: ProcessKind): LiveProcess {
     const id = newProcessId();
     const startedAt = new Date().toISOString();
     const child = spawnCommand({
@@ -202,7 +202,9 @@ export class ProcessManager {
       });
     });
 
-    if (kind === "background") child.unref();
+    // Foreground processes are awaited by the request; detached ones
+    // (background, cron) outlive it — don't let them pin the event loop.
+    if (kind !== "foreground") child.unref();
     return live;
   }
 
@@ -329,9 +331,12 @@ export class ProcessManager {
     };
   }
 
-  /** Start a detached background process. Returns immediately. */
-  startBackground(params: LaunchParams): StartResult {
-    const live = this.#launch(params, "background");
+  /**
+   * Start a detached, request-outliving process. Background (`/process/start`)
+   * and cron-tick processes share this lifecycle — only the `kind` differs.
+   */
+  #startDetached(params: LaunchParams, kind: "background" | "cron"): StartResult {
+    const live = this.#launch(params, kind);
     live.child.once("close", (code, signal) => {
       if (live.record.status === "running") {
         this.#finalize(live, {
@@ -342,6 +347,16 @@ export class ProcessManager {
       }
     });
     return { processId: live.record.id, pid: live.record.pid };
+  }
+
+  /** Start a detached background process. Returns immediately. */
+  startBackground(params: LaunchParams): StartResult {
+    return this.#startDetached(params, "background");
+  }
+
+  /** Start a cron-tick process — same lifecycle as a background process. */
+  startCron(params: LaunchParams): StartResult {
+    return this.#startDetached(params, "cron");
   }
 
   /**

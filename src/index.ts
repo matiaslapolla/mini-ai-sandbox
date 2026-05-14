@@ -23,7 +23,7 @@ app.events.emit({
   version: config.version,
   pid: process.pid,
   startedAt: new Date().toISOString(),
-  capabilities: ["events", "sessions", "files", "exec", "process"],
+  capabilities: ["events", "sessions", "files", "exec", "process", "sse", "cron", "mcp"],
 });
 
 let shuttingDown = false;

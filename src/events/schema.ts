@@ -243,6 +243,50 @@ export type EventBody =
 
 export type EventType = EventBody["type"];
 
+/**
+ * Exhaustive registry of every event type. The `Record<EventType, true>` shape
+ * forces this to stay complete — TypeScript errors if an event type is added to
+ * `EventBody` but not here (and rejects any key not in the union). `EVENT_TYPES`
+ * / `isEventType` give the SSE route a runtime check for the `?types=` filter.
+ */
+const EVENT_TYPE_REGISTRY: Record<EventType, true> = {
+  runtime_started: true,
+  runtime_stopping: true,
+  runtime_log: true,
+  error: true,
+  stream_reset: true,
+  session_started: true,
+  session_idle_warning: true,
+  session_ended: true,
+  process_started: true,
+  stdout: true,
+  stderr: true,
+  process_exited: true,
+  file_created: true,
+  file_modified: true,
+  file_deleted: true,
+  file_renamed: true,
+  cron_scheduled: true,
+  cron_executed: true,
+  cron_failed: true,
+  cron_removed: true,
+  browser_launched: true,
+  browser_navigated: true,
+  browser_screenshot: true,
+  browser_console: true,
+  browser_closed: true,
+  browser_error: true,
+  tool_execution: true,
+};
+
+export const EVENT_TYPES: ReadonlySet<EventType> = new Set(
+  Object.keys(EVENT_TYPE_REGISTRY) as EventType[],
+);
+
+export function isEventType(value: string): value is EventType {
+  return EVENT_TYPES.has(value as EventType);
+}
+
 /** A fully-stamped event as it appears on the wire. */
 export type RuntimeEvent = EventEnvelope & EventBody;
 
